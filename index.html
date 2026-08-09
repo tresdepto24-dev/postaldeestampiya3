@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstampiYA! - Vía Milisegundo (Hora Argentina)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap');
+        
+        .vintage-paper {
+            background-color: #e5dcc3;
+            background-image: radial-gradient(#d3c5a3 1px, transparent 1px), radial-gradient(#d3c5a3 1px, #e5dcc3 1px);
+            background-size: 20px 20px;
+        }
+        .font-mono-retro { font-family: 'Courier Prime', monospace; }
+        .cyan-glow { text-shadow: 0 0 6px #06b6d4; color: #06b6d4; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8 flex items-center justify-center">
+
+    <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        
+        <!-- PANEL DE CONTROL (5 Columnas) -->
+        <div class="md:col-span-5 bg-slate-900 border border-slate-800 p-5 rounded-xl shadow-xl space-y-4">
+            <h2 class="text-lg font-bold text-cyan-400 border-b border-slate-800 pb-2">⚡ Panel EstampiYA!</h2>
+            
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">1. Sube tu Recuerdo</label>
+                <input type="file" id="imageInput" accept="image/*" class="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500 cursor-pointer">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">2. De:</label>
+                <input type="text" id="inputDe" placeholder="Tu nombre" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">3. Para:</label>
+                <input type="text" id="inputPara" placeholder="Destinatario" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">4. Mensaje Cósmico:</label>
+                <textarea id="inputMensaje" rows="2" placeholder="Escribe tu dedicatoria..." class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 resize-none"></textarea>
+            </div>
+
+            <button id="btnDescargar" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-4 rounded-lg shadow transition text-xs tracking-wider uppercase">
+                CERTIFICAR Y DESCARGAR
+            </button>
+        </div>
+
+        <!-- POSTAL A RENDERIZAR (7 Columnas) -->
+        <div class="md:col-span-7 flex justify-center">
+            <div id="postalToPrint" class="vintage-paper p-5 w-[450px] border-2 border-stone-400 shadow-2xl relative text-stone-900">
+                
+                <!-- Encabezado -->
+                <div class="flex justify-between items-center mb-3 border-b-2 border-stone-400/60 pb-2">
+                    <div class="cyan-glow font-bold text-xs">⚛ ESTAMPIYA! VÍA MILISEGUNDO</div>
+                    <div class="text-[10px] uppercase tracking-widest text-stone-600 font-bold">Postal Cósmica</div>
+                </div>
+
+                <!-- Contenedor de Imagen (Vacío, sin deformación) -->
+                <div class="w-full h-56 bg-stone-300 border-2 border-stone-500 mb-3 relative overflow-hidden flex items-center justify-center">
+                    <p id="placeholderText" class="text-stone-500 font-mono-retro text-xs text-center px-4">[ ZONA DE CARGA: Sube tu foto desde el panel ]</p>
+                    <img id="previewImg" class="w-full h-full object-contain bg-slate-950 hidden" crossOrigin="anonymous">
+                    
+                    <!-- Sello Vía Milisegundo en Hora Argentina -->
+                    <div class="absolute bottom-1 right-1 px-1.5 py-0.5 bg-slate-950/85 text-[9px] font-mono-retro text-cyan-400 rounded border border-cyan-500/60 cyan-glow pointer-events-none">
+                        VÍA: <span id="timestampMini">PENDIENTE DE FIRMA</span>
+                    </div>
+                </div>
+
+                <!-- Leyenda -->
+                <div class="text-right text-[9px] font-serif tracking-widest text-stone-600 uppercase mb-3">
+                    Mar del Plata • Recuerdo Certificado
+                </div>
+
+                <!-- Campos de Texto Dinámicos -->
+                <div class="space-y-1 font-mono-retro text-xs border-t border-stone-400/60 pt-2">
+                    <p><strong>DE:</strong> <span id="outputDe">_______________</span></p>
+                    <p><strong>PARA:</strong> <span id="outputPara">_______________</span></p>
+                    <div class="min-h-[32px] py-0.5">
+                        <p id="outputMensaje" class="italic text-[11px] text-stone-800 leading-tight">Escribe tu mensaje para plasmarlo aquí...</p>
+                    </div>
+                </div>
+
+                <!-- Certificación Técnica con Hora Argentina -->
+                <div class="mt-3 p-2 bg-cyan-950/10 border border-cyan-600/60 rounded text-[9px] font-mono-retro leading-tight text-stone-800">
+                    <p class="text-cyan-800 font-bold mb-0.5">[CERTIFICACIÓN TÉCNICA - ARGENTINA]</p>
+                    <p>GEO: -37.9961, -57.5351</p>
+                    <p>TIMESTAMP: <span id="timeData">PENDIENTE DE FIRMA</span></p>
+                    <p>HASH: <span id="hashData">PENDIENTE DE FIRMA</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const previewImg = document.getElementById('previewImg');
+        const placeholderText = document.getElementById('placeholderText');
+        
+        const inputDe = document.getElementById('inputDe');
+        const inputPara = document.getElementById('inputPara');
+        const inputMensaje = document.getElementById('inputMensaje');
+        
+        const outputDe = document.getElementById('outputDe');
+        const outputPara = document.getElementById('outputPara');
+        const outputMensaje = document.getElementById('outputMensaje');
+        
+        const timeData = document.getElementById('timeData');
+        const timestampMini = document.getElementById('timestampMini');
+        const hashData = document.getElementById('hashData');
+        const btnDescargar = document.getElementById('btnDescargar');
+        const postalToPrint = document.getElementById('postalToPrint');
+
+        // Sincronización en tiempo real de textos
+        inputDe.oninput = (e) => outputDe.textContent = e.target.value.trim() || '_______________';
+        inputPara.oninput = (e) => outputPara.textContent = e.target.value.trim() || '_______________';
+        inputMensaje.oninput = (e) => outputMensaje.textContent = e.target.value.trim() || 'Escribe tu mensaje para plasmarlo aquí...';
+
+        // Carga de la foto del usuario respetando su proporción original
+        imageInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    previewImg.src = ev.target.result;
+                    previewImg.classList.remove('hidden');
+                    placeholderText.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // Motor de Línea de Tiempo Exacta en Hora Argentina (GMT-3)
+        const generarLineaDeTiempoArgentina = () => {
+            const now = new Date();
+            
+            // Formateador exacto para Argentina con milisegundos
+            const options = {
+                timeZone: 'America/Argentina/Buenos_Aires',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            };
+            
+            const formatter = new Intl.DateTimeFormat('es-AR', options);
+            const parts = formatter.formatToParts(now);
+            const dateObj = {};
+            parts.forEach(p => dateObj[p.type] = p.value);
+            
+            const ms = String(now.getMilliseconds()).padStart(3, '0');
+            const fechaArgentinaExacta = `${dateObj.year}-${dateObj.month}-${dateObj.day}T${dateObj.hour}:${dateObj.minute}:${dateObj.second}.${ms} (ARG)`;
+            
+            timeData.textContent = fechaArgentinaExacta;
+            timestampMini.textContent = `${dateObj.hour}:${dateObj.minute}:${dateObj.second}.${ms} ARG`;
+            
+            // Hash único basado en la marca temporal exacta de Argentina
+            const hashUnico = '8A' + Math.random().toString(36).substring(2, 8).toUpperCase() + 
+                              '-' + Math.random().toString(36).substring(2, 8).toUpperCase() + 
+                              '-' + now.getTime().toString(36).toUpperCase();
+            hashData.textContent = hashUnico;
+        };
+
+        // Descarga optimizada: estampa el milisegundo exacto en hora argentina al hacer clic
+        btnDescargar.onclick = async () => {
+            if (previewImg.classList.contains('hidden')) {
+                alert('¡Comandante, suba su foto antes de certificar la postal!');
+                return;
+            }
+
+            btnDescargar.textContent = "Estampando Línea de Tiempo Argentina...";
+            btnDescargar.disabled = true;
+            
+            generarLineaDeTiempoArgentina();
+
+            await new Promise(resolve => setTimeout(resolve, 50));
+
+            try {
+                const canvas = await html2canvas(postalToPrint, { scale: 3, useCORS: true, backgroundColor: null });
+                const link = document.createElement('a');
+                link.download = `Estampiya_Certificada_Arg_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                console.error(err);
+                alert("Error al procesar la postal.");
+            } finally {
+                btnDescargar.textContent = "CERTIFICAR Y DESCARGAR";
+                btnDescargar.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>
